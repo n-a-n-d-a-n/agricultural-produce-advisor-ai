@@ -247,6 +247,13 @@ CROP_PROFILES = {
         'districts': ['Pune', 'Nashik', 'Mumbai', 'Thane', 'Satara', 'Kolhapur', 'Solapur', 'Aurangabad'],
         'unit': 'kg',
     },
+    'radish': {
+        'base': 14.0, 'growth': 0.05,
+        'seasonal': [1.20, 1.10, 0.95, 0.82, 0.78, 0.82, 0.92, 1.05, 1.18, 1.28, 1.32, 1.28],
+        'volatility': 0.20,
+        'districts': ['Pune', 'Nashik', 'Satara', 'Ahmednagar', 'Solapur', 'Kolhapur', 'Sangli', 'Aurangabad'],
+        'unit': 'kg',
+    },
 }
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -353,7 +360,7 @@ def generate_large_dataset():
     df = pd.DataFrame(records)
     out_path = os.path.join(DATA_DIR, 'large_dataset.csv')
     df.to_csv(out_path, index=False)
-    print(f'[DATA] Generated {len(df):,} records → {out_path}')
+    print(f'[DATA] Generated {len(df):,} records -> {out_path}')
     print(f'       Crops: {df["crop"].nunique()}')
     print(f'       Districts: {df["district"].nunique()}')
     print(f'       Years: {sorted(df["year"].unique())}')
@@ -399,12 +406,61 @@ def load_into_db(df):
     print(f'[DB] Skipped {skipped} (crop not in master list)')
 
 
+def generate_maharashtra_monthly_dataset():
+    """Generates data/maharashtra_crop_prices.csv (2000-2024 monthly aggregated prices for all 30 crops)."""
+    np.random.seed(42)
+    records = []
+    years = list(range(2000, 2025))
+
+    for crop_name, profile in CROP_PROFILES.items():
+        base       = profile['base']
+        growth     = profile['growth']
+        seasonal   = profile['seasonal']
+        volatility = profile['volatility']
+
+        price_series = []
+        for year in years:
+            # 25-year exponential scaling: map base to realistic 2000 price level
+            year_idx    = year - 2000
+            year_factor = (1.0 + growth * 0.45) ** year_idx
+
+            for month in range(1, 13):
+                p = base * year_factor * seasonal[month - 1]
+
+                event_key = (crop_name, year, month)
+                if event_key in PRICE_EVENTS:
+                    p *= PRICE_EVENTS[event_key]
+
+                if price_series:
+                    prev = price_series[-1]
+                    p = p * 0.65 + prev * 0.35  # Smooth transition
+
+                noise = np.random.normal(0, p * volatility * 0.25)
+                p = max(round(p + noise, 2), 0.5)
+                price_series.append(p)
+
+                records.append({
+                    'crop':  crop_name,
+                    'month': month,
+                    'year':  year,
+                    'price': p
+                })
+
+    df = pd.DataFrame(records)
+    out_path = os.path.join(DATA_DIR, 'maharashtra_crop_prices.csv')
+    df.to_csv(out_path, index=False)
+    print(f'[DATA] Generated {len(df):,} monthly records for {df["crop"].nunique()} crops -> {out_path}')
+    return df
+
+
 if __name__ == '__main__':
     print('=' * 60)
-    print('  KrishiAdvisor — Large Dataset Builder')
+    print('  KrishiAdvisor — Dataset Builder for 30 Crops')
     print('  Based on: AGMARKNET, NHB, PIB Agricultural Data')
     print('=' * 60)
     df = generate_large_dataset()
     load_into_db(df)
+    m_df = generate_maharashtra_monthly_dataset()
     print('\n[DONE] Dataset ready. Now retrain models:')
     print('       python train_models.py')
+

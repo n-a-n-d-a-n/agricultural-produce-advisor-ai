@@ -113,10 +113,36 @@ def load_model(crop_name, crop_id, user_prices=None):
 #  PRICE PREDICTION  (YoY-based, not lag1 extrapolation)
 # ══════════════════════════════════════════════════════════════════════════════
 SEASONAL_FALLBACK = {
-    'onion':  [0.62,0.66,0.90,1.22,1.58,2.15,1.80,1.45,1.18,0.90,0.74,0.62],
-    'tomato': [1.18,0.94,0.80,0.68,0.90,1.48,2.10,1.38,1.08,0.80,0.90,1.12],
-    'mango':  [1.12,1.02,0.88,0.70,0.54,0.64,0.80,1.00,1.32,1.55,1.42,1.22],
-    'potato': [1.04,0.97,0.91,0.86,0.91,1.03,1.14,1.24,1.20,1.11,1.04,0.98],
+    'onion':       [0.70, 0.75, 0.90, 1.10, 1.50, 1.90, 1.70, 1.40, 1.10, 0.90, 0.80, 0.72],
+    'mango':       [1.15, 1.10, 0.90, 0.65, 0.55, 0.60, 0.75, 0.95, 1.20, 1.45, 1.40, 1.25],
+    'tomato':      [1.05, 0.88, 0.78, 0.72, 0.88, 1.30, 1.85, 1.60, 1.20, 0.90, 0.85, 1.00],
+    'potato':      [1.00, 0.95, 0.88, 0.85, 0.90, 1.00, 1.10, 1.20, 1.18, 1.10, 1.02, 0.98],
+    'grapes':      [1.10, 0.95, 0.82, 0.75, 0.78, 0.88, 1.00, 1.12, 1.28, 1.42, 1.35, 1.20],
+    'banana':      [0.95, 0.92, 0.90, 0.88, 0.87, 0.92, 0.98, 1.05, 1.12, 1.08, 1.02, 0.97],
+    'orange':      [1.25, 1.10, 0.95, 0.88, 0.92, 1.00, 1.10, 1.18, 1.15, 1.05, 1.30, 1.40],
+    'pomegranate': [0.95, 0.90, 0.88, 0.98, 1.12, 1.22, 1.15, 1.05, 0.98, 0.95, 1.08, 1.18],
+    'wheat':       [0.96, 0.97, 1.00, 1.06, 1.03, 0.97, 0.93, 0.94, 0.97, 1.00, 1.01, 0.97],
+    'soybean':     [0.97, 0.99, 1.01, 1.03, 1.06, 1.04, 0.99, 0.96, 0.97, 1.00, 1.04, 1.02],
+    'cotton':      [1.02, 1.00, 0.97, 0.95, 0.96, 0.98, 0.99, 1.00, 1.01, 1.04, 1.08, 1.05],
+    'sugarcane':   [1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00, 1.00],
+    'chilli':      [0.90, 0.85, 0.83, 0.80, 0.86, 1.02, 1.17, 1.24, 1.12, 1.01, 0.97, 0.93],
+    'garlic':      [0.92, 0.87, 0.83, 0.90, 1.02, 1.14, 1.10, 1.04, 0.99, 0.93, 0.96, 0.97],
+    'turmeric':    [0.95, 0.98, 1.03, 1.07, 1.04, 0.98, 0.93, 0.96, 1.00, 1.05, 1.08, 1.02],
+    'ginger':      [0.92, 0.88, 0.86, 0.90, 0.98, 1.10, 1.18, 1.14, 1.08, 1.02, 0.98, 0.95],
+    'cauliflower': [1.30, 1.15, 0.95, 0.78, 0.72, 0.78, 0.90, 1.05, 1.20, 1.35, 1.40, 1.38],
+    'cabbage':     [1.25, 1.10, 0.92, 0.78, 0.72, 0.80, 0.92, 1.05, 1.18, 1.30, 1.35, 1.30],
+    'brinjal':     [1.00, 0.95, 0.88, 0.85, 0.90, 1.05, 1.20, 1.15, 1.08, 1.02, 1.00, 1.00],
+    'okra':        [0.90, 0.85, 0.88, 0.95, 1.05, 1.18, 1.22, 1.15, 1.08, 1.00, 0.95, 0.92],
+    'watermelon':  [0.85, 0.88, 1.05, 1.20, 1.25, 1.10, 0.95, 0.88, 0.85, 0.83, 0.83, 0.84],
+    'papaya':      [1.05, 1.02, 0.98, 0.95, 0.95, 0.98, 1.02, 1.05, 1.08, 1.06, 1.04, 1.05],
+    'guava':       [1.10, 1.05, 1.00, 0.95, 0.92, 0.95, 1.00, 1.05, 1.10, 1.15, 1.18, 1.14],
+    'lemon':       [0.92, 0.90, 0.95, 1.15, 1.25, 1.20, 1.05, 0.98, 0.95, 0.92, 0.90, 0.90],
+    'coconut':     [1.00, 0.98, 0.97, 0.97, 0.98, 1.00, 1.02, 1.03, 1.03, 1.02, 1.00, 1.00],
+    'strawberry':  [1.30, 1.40, 1.20, 0.90, 0.75, 0.70, 0.72, 0.78, 0.85, 0.95, 1.10, 1.25],
+    'peas':        [1.35, 1.20, 1.00, 0.78, 0.72, 0.75, 0.82, 0.90, 1.05, 1.20, 1.35, 1.40],
+    'carrot':      [1.25, 1.15, 0.95, 0.80, 0.75, 0.80, 0.90, 1.00, 1.15, 1.28, 1.32, 1.28],
+    'spinach':     [1.20, 1.10, 0.95, 0.82, 0.80, 0.88, 1.00, 1.10, 1.18, 1.22, 1.20, 1.18],
+    'radish':      [1.20, 1.10, 0.95, 0.82, 0.78, 0.82, 0.92, 1.05, 1.18, 1.28, 1.32, 1.28],
 }
 
 
@@ -129,9 +155,18 @@ def predict_prices(crop_name, crop_id, current_price, user_prices=None, months_a
         price_map  = meta.get('full_prices', {})
         stat_info  = meta.get('stat_info', {})
         ann_avgs   = stat_info.get('annual_avgs', {})
+        w          = bundle['weights']
 
-        # Inject current price into price_map for this month
-        price_map[f"{now.year},{now.month}"] = current_price
+        year_range  = meta.get('year_range', [2000, 2024])
+        max_hist_yr = max(year_range[1], 2024)
+
+        # Bridge history gap up to current year
+        if now.year > max_hist_yr:
+            for y in range(max_hist_yr + 1, now.year + 1):
+                for m in range(1, 13):
+                    prev_p = price_map.get(f"{y-1},{m}")
+                    if prev_p:
+                        price_map[f"{y},{m}"] = round(prev_p * 1.03, 2)
 
         # Inject user-provided past prices if given
         if user_prices:
@@ -141,28 +176,42 @@ def predict_prices(crop_name, crop_id, current_price, user_prices=None, months_a
                 py_    = now.year if now.month > offset else now.year - 1
                 price_map[f"{py_},{pm_}"] = float(p)
 
-        # Also update annual avg for current year with current price
-        ann_avgs[now.year] = current_price  # approximate
+        # Inject current price into price_map for current month
+        price_map[f"{now.year},{now.month}"] = current_price
+        ann_avgs[now.year] = current_price
+
+        def get_raw_pred(month, year):
+            feat = build_features_yoy(month, year, price_map, stat_info)
+            Xp   = scaler.transform([feat])
+            return (w[0] * bundle['gb'].predict(Xp)[0] +
+                    w[1] * bundle['rf'].predict(Xp)[0] +
+                    w[2] * bundle['ridge'].predict(Xp)[0])
 
         preds = {}
+        try:
+            raw_cur = get_raw_pred(now.month, now.year)
+        except Exception:
+            raw_cur = None
+
         for m in range(1, months_ahead + 1):
             fm = ((now.month + m - 1) % 12) + 1
             fy = now.year + (now.month + m - 1) // 12
 
             try:
-                feat = build_features_yoy(fm, fy, price_map, stat_info)
-                Xp   = scaler.transform([feat])
-                w    = bundle['weights']
-                pred = (w[0]*bundle['gb'].predict(Xp)[0] +
-                        w[1]*bundle['rf'].predict(Xp)[0] +
-                        w[2]*bundle['ridge'].predict(Xp)[0])
-            except Exception:
-                # Fallback to seasonal adjustment from current price
-                pattern = SEASONAL_FALLBACK.get(crop_name, [1.0]*12)
-                cf      = pattern[now.month-1]
-                pred    = current_price * (pattern[fm-1]/cf if cf>0 else 1.0) * (1+0.06*m/12)
+                raw_future = get_raw_pred(fm, fy)
 
-            # For month 1: blend with current price to avoid wild jump
+                if raw_cur and raw_cur > 0:
+                    rel_ratio = raw_future / raw_cur
+                    pred = current_price * rel_ratio
+                else:
+                    pred = raw_future
+
+            except Exception:
+                pattern = SEASONAL_FALLBACK.get(crop_name.lower(), [1.0] * 12)
+                cf      = pattern[now.month - 1]
+                pred    = current_price * (pattern[fm - 1] / cf if cf > 0 else 1.0)
+
+            # Smooth transition for Month 1
             if m == 1:
                 pred = pred * 0.70 + current_price * 0.30
 
