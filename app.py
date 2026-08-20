@@ -22,6 +22,14 @@ app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['PERMANENT_SESSION_LIFETIME'] = datetime.timedelta(days=7)
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+# Auto-initialize database schema and seeds on app load (required for WSGI servers)
+try:
+    init_db()
+    seed_price_history()
+except Exception as _e:
+    pass
+
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  SECURITY HEADERS & HELPERS
