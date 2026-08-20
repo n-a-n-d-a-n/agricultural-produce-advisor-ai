@@ -1,0 +1,10 @@
+{
+  "avg_r2": 0.95,
+  "avg_cv_mae": 16.99,
+  "avg_mape": 6.93,
+  "n_models": 30,
+  "n_features": 23,
+  "approach": "YoY + seasonal",
+  "dataset": "25 years 2000-2024",
+  "trained_at": "2026-04-28 00:21:04"
+}

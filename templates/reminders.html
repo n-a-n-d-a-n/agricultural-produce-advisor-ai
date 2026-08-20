@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block title %}AI Reminders — KrishiAdvisor{% endblock %}
+
+{% block extra_head %}
+<style>
+  .reminder-card {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    background: white;
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s;
+    margin-bottom: 1rem;
+  }
+  .reminder-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.13); }
+
+  .reminder-bar {
+    height: 5px;
+    width: 100%;
+  }
+  .bar-danger  { background: linear-gradient(90deg,#ef4444,#f97316); }
+  .bar-success { background: linear-gradient(90deg,#22c55e,#16a34a); }
+  .bar-warning { background: linear-gradient(90deg,#f59e0b,#d97706); }
+  .bar-info    { background: linear-gradient(90deg,#3b82f6,#1d4ed8); }
+
+  .reminder-header {
+    padding: .9rem 1.2rem .6rem;
+    display: flex; align-items: flex-start; gap: .9rem;
+  }
+  .r-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .r-icon-danger  { background:#fee2e2; color:#dc2626; }
+  .r-icon-success { background:#dcfce7; color:#16a34a; }
+  .r-icon-warning { background:#fef3c7; color:#d97706; }
+  .r-icon-info    { background:#dbeafe; color:#1d4ed8; }
+
+  .r-title {
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: 1.02rem;
+    line-height: 1.2;
+  }
+  .r-msg { font-size: .86rem; color: var(--muted); margin-top: .25rem; }
+
+  .reminder-body {
+    padding: .5rem 1.2rem 1rem;
+    border-top: 1px dashed var(--border);
+    margin: 0 1.2rem;
+  }
+  .pred-bar-wrap { margin-top: .6rem; }
+  .pred-bar-label { font-size: .72rem; color: var(--muted); font-weight: 600; margin-bottom: .2rem; }
+  .pred-bars { display: flex; gap: .4rem; align-items: flex-end; height: 46px; }
+  .pred-bar-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .pred-bar-fill {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, var(--green-light), var(--green));
+    transition: height .4s;
+    min-height: 4px;
+  }
+  .pred-bar-fill.best { background: linear-gradient(180deg,#f59e0b,#d97706); }
+  .pred-bar-mo  { font-size: .66rem; color: var(--muted); margin-top: 2px; }
+  .pred-bar-val { font-size: .66rem; font-weight: 700; color: var(--green); }
+
+  .r-meta { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .7rem; }
+  .r-chip {
+    background: var(--green-pale);
+    border-radius: 50px;
+    padding: .2rem .75rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--green);
+    display: inline-flex; align-items: center; gap: .3rem;
+  }
+  .r-chip.red { background:#fee2e2; color:#dc2626; }
+  .r-chip.amber { background:#fef3c7; color:#d97706; }
+  .r-chip.blue { background:#dbeafe; color:#1d4ed8; }
+
+  .reminder-action {
+    padding: .6rem 1.2rem 1rem;
+    display: flex; gap: .6rem; flex-wrap: wrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+  .summary-strip {
+    display: flex; gap: .8rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .sum-chip {
+    border-radius: 10px;
+    padding: .6rem 1.1rem;
+    font-family: 'Baloo 2', cursive;
+    font-weight: 700;
+    font-size: .88rem;
+    display: inline-flex; align-items: center; gap: .5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  }
+  .sum-chip.red    { background:#fee2e2; color:#dc2626; }
+  .sum-chip.green  { background:#dcfce7; color:#16a34a; }
+  .sum-chip.amber  { background:#fef3c7; color:#d97706; }
+  .sum-chip.blue   { background:#dbeafe; color:#1d4ed8; }
+
+  .dsa-note {
+    background: linear-gradient(135deg, #1b5e35, #2e7d52);
+    color: white;
+    border-radius: var(--radius);
+    padding: 1rem 1.3rem;
+    margin-bottom: 1.5rem;
+    font-size: .84rem;
+    display: flex; align-items: center; gap: .8rem;
+  }
+  .dsa-note strong { color: #f9ca24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header fade-in">
+  <h1><i class="bi bi-bell-fill me-2" style="color:var(--amber)"></i>
+    <span data-mr="AI स्मरणपत्रे" data-en="AI Sell Reminders">AI स्मरणपत्रे</span>
+  </h1>
+  <p class="subtitle" data-mr="तुमच्या साठ्यावर आधारित AI सल्ला — कधी विकावे?"
+                       data-en="Smart AI reminders based on your stock + price predictions — when to sell?">
+    तुमच्या साठ्यावर आधारित AI सल्ला — कधी विकावे?
+  </p>
+</div>
+
+<!-- DSA Info Strip -->
+
+
+{% if reminders %}
+<!-- Summary Strip -->
+<div class="summary-strip fade-in">
+  <div class="sum-chip blue"><i class="bi bi-stack"></i> {{ reminders|length }} Crops in Stock</div>
+  {% if danger_count > 0 %}
+  <div class="sum-chip red"><i class="bi bi-exclamation-triangle-fill"></i> {{ danger_count }} Urgent Alert{{ 's' if danger_count > 1 }}</div>
+  {% endif %}
+  {% if success_count > 0 %}
+  <div class="sum-chip green"><i class="bi bi-graph-up-arrow"></i> {{ success_count }} Hold for Profit</div>
+  {% endif %}
+  {% set mod = reminders|selectattr('type','eq','warning')|list|length %}
+  {% if mod > 0 %}
+  <div class="sum-chip amber"><i class="bi bi-clock-history"></i> {{ mod }} Moderate Opportunity</div>
+  {% endif %}
+</div>
+
+<!-- Reminder Cards -->
+{% for r in reminders %}
+<div class="reminder-card fade-in" style="animation-delay:{{ loop.index0 * 0.07 }}s">
+  <div class="reminder-bar bar-{{ r.type }}"></div>
+
+  <div class="reminder-header">
+    <div class="r-icon r-icon-{{ r.type }}">
+      <i class="bi bi-{{ r.icon }}"></i>
+    </div>
+    <div style="flex:1">
+      <div class="r-title">
+        🌾 {{ r.crop_mr }} <span style="font-size:.82rem;font-weight:400;color:var(--muted)">({{ r.crop_en }})</span>
+        — <span data-mr="{{ r.title_mr }}" data-en="{{ r.title_en }}">{{ r.title_mr }}</span>
+      </div>
+      <div class="r-msg" data-mr="{{ r.msg_mr }}" data-en="{{ r.msg_en }}">{{ r.msg_mr }}</div>
+    </div>
+  </div>
+
+  <div class="reminder-body">
+    <!-- Meta chips -->
+    <div class="r-meta">
+      <span class="r-chip"><i class="bi bi-boxes"></i> {{ r.qty|int }} kg</span>
+      <span class="r-chip blue"><i class="bi bi-currency-rupee"></i> ₹{{ r.current_p }}/kg</span>
+      <span class="r-chip {% if r.days_stored > 30 %}red{% else %}{% endif %}">
+        <i class="bi bi-calendar3"></i> {{ r.days_stored }} days stored
+      </span>
+      <span class="r-chip {% if r.storage == 'home' %}amber{% else %}{% endif %}">
+        <i class="bi bi-house-fill"></i> {{ r.storage }}
+      </span>
+      {% if r.gain_pct > 0 %}
+      <span class="r-chip green"><i class="bi bi-arrow-up"></i> +{{ r.gain_pct }}% gain possible</span>
+      {% endif %}
+    </div>
+
+    <!-- Price prediction mini-bar chart -->
+    <div class="pred-bar-wrap">
+      <div class="pred-bar-label">
+        <i class="bi bi-bar-chart-fill me-1"></i>
+        </span>
+      </div>
+      {% set prices = [r.pred_prices.get('1', r.current_p), r.pred_prices.get('2', r.current_p),
+                       r.pred_prices.get('3', r.current_p), r.pred_prices.get('4', r.current_p)] %}
+      {% set max_p = [prices[0], prices[1], prices[2], prices[3]]|max %}
+      <div class="pred-bars">
+        {% for i in range(1, 5) %}
+          {% set pv = r.pred_prices.get(i|string, r.current_p) %}
+          {% set pct = (pv / max_p * 100)|int if max_p > 0 else 50 %}
+          <div class="pred-bar-col">
+            <div class="pred-bar-val">₹{{ pv|int }}</div>
+            <div class="pred-bar-fill {% if i == r.best_month %}best{% endif %}"
+                 style="height:{{ pct * 0.3 }}px"></div>
+            <div class="pred-bar-mo">M{{ i }}{% if i == r.best_month %} ⭐{% endif %}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="reminder-action">
+    <a href="/stock" class="btn btn-sm btn-krishi">
+      <i class="bi bi-cart-check-fill"></i>
+      <span data-mr="विकायला जा" data-en="Go to Stock">विकायला जा</span>
+    </a>
+    <a href="/advisor" class="btn btn-sm btn-krishi btn-amber">
+      <i class="bi bi-cpu-fill"></i>
+      <span data-mr="AI सल्ला" data-en="AI Advice">AI सल्ला</span>
+    </a>
+  </div>
+</div>
+{% endfor %}
+
+{% else %}
+<!-- Empty State -->
+<div class="k-card fade-in">
+  <div class="empty-state">
+    <div class="empty-icon">🌾</div>
+    <h4 data-mr="सध्या कोणताही साठा नाही" data-en="No Stock Found">सध्या कोणताही साठा नाही</h4>
+    <p class="mt-2" style="font-size:.9rem"
+       data-mr="आधी माल साठा जोडा — AI आपोआप स्मरणपत्रे देईल."
+       data-en="Add crops to your stock first — AI will automatically generate sell reminders.">
+      आधी माल साठा जोडा — AI आपोआप स्मरणपत्रे देईल.
+    </p>
+    <a href="/stock" class="btn btn-krishi mt-3">
+      <i class="bi bi-plus-circle-fill"></i>
+      <span data-mr="माल साठा जोडा" data-en="Add Stock">माल साठा जोडा</span>
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

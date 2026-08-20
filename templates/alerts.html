@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}Smart Stock Alerts — KrishiAdvisor{% endblock %}
+
+{% block extra_head %}
+<style>
+  .alert-card {
+    border-radius: 16px;
+    border-left: 5px solid transparent;
+    box-shadow: 0 8px 30px rgba(0,0,0,.05);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 1.3rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: transform .22s cubic-bezier(0.4, 0, 0.2, 1), box-shadow .22s ease;
+  }
+  .alert-card:hover { transform: translateY(-3px); box-shadow: 0 14px 35px rgba(0,0,0,.1); }
+  .alert-card.CRITICAL { border-left-color: #ef4444; background: rgba(254, 242, 242, 0.9); }
+  .alert-card.WARNING  { border-left-color: #f97316; background: rgba(255, 251, 235, 0.9); }
+  .alert-card.MODERATE { border-left-color: #3b82f6; background: rgba(239, 246, 255, 0.9); }
+  .alert-card.OK       { border-left-color: #22c55e; background: rgba(240, 253, 244, 0.9); }
+
+  .urgency-badge {
+    display: inline-block; padding: .3rem .9rem;
+    border-radius: 50px; font-size: .78rem; font-weight: 700;
+  }
+  .urgency-badge.CRITICAL { background:#fee2e2; color:#991b1b; }
+  .urgency-badge.WARNING  { background:#fef3c7; color:#92400e; }
+  .urgency-badge.MODERATE { background:#dbeafe; color:#1e40af; }
+  .urgency-badge.OK       { background:#dcfce7; color:#166534; }
+
+  .step-card {
+    border-radius: 16px; padding: 1.1rem 1.3rem;
+    border: 1.5px solid var(--border);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex; align-items: center; gap: 1rem;
+    transition: all .22s ease;
+  }
+  .step-card.active { border-color: var(--green-mid); box-shadow: 0 8px 25px rgba(27,94,53,.12); }
+
+  .step-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--green); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem; flex-shrink: 0;
+  }
+  .progress-bar-custom {
+    height: 8px; border-radius: 50px;
+    background: #e5e7eb; overflow: hidden;
+  }
+  .progress-fill { height: 100%; border-radius: 50px; transition: width .6s ease; }
+  .fill-red    { background: #ef4444; }
+  .fill-orange { background: #f97316; }
+  .fill-blue   { background: #1565c0; }
+  .fill-green  { background: #22c55e; }
+
+  .dsa-badge {
+    display: inline-flex; align-items: center; gap: .3rem;
+    background: var(--green-pale); color: var(--green);
+    border-radius: 50px; padding: .2rem .75rem;
+    font-size: .78rem; font-weight: 700;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>🔔 Smart Stock Monitoring <span style="font-size:.8rem;color:var(--muted);font-family:inherit;font-weight:500;"></span></h1>
+ 
+</div>
+
+<!-- DSA BADGES -->
+
+
+<!-- STEP FLOW CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="step-card {% if stock_exported %}active{% endif %}">
+      <div class="step-num">1</div>
+      <div>
+        <div class="fw-bold" style="font-size:.95rem;">Export Stock</div>
+        <div class="d-flex gap-1 flex-wrap mt-2">
+          <a href="{{ url_for('export_stock') }}" class="btn btn-krishi btn-sm" style="font-size:.82rem;padding:.35rem .9rem;">
+            <i class="bi bi-box-arrow-up me-1"></i> Export Now
+          </a>
+          <a href="{{ url_for('refresh_demo_dates') }}" class="btn btn-outline-secondary btn-sm" style="font-size:.78rem;padding:.35rem .6rem;" title="Spread sample stock harvest dates across Safe, Warning, Moderate, and Critical">
+            <i class="bi bi-shuffle me-1"></i> Refresh Dates
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="step-card {% if alerts %}active{% endif %}">
+      <div class="step-num">2</div>
+      <div>
+        <div class="fw-bold" style="font-size:.95rem;">Run Stock Analysis</div>
+        <div style="font-size:.8rem;color:var(--muted);">
+          {% if generated_at %}
+          <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Last Run: {{ generated_at }}</span>
+          {% else %}
+          Smart Expiry Engine
+          {% endif %}
+        </div>
+        <a href="{{ url_for('run_dsa') }}" id="btnRunDsa" class="btn btn-krishi btn-amber btn-sm mt-2" style="font-size:.82rem;padding:.35rem .9rem;"
+           onclick="return handleRunDsa(this, {{ 'true' if stock_exported else 'false' }});">
+          <i class="bi bi-play-fill me-1"></i> Run Analysis
+        </a>
+
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="step-card {% if alerts %}active{% endif %}">
+      <div class="step-num">3</div>
+      <div>
+        <div class="fw-bold" style="font-size:.95rem;">View Smart Alerts</div>
+        <div style="font-size:.8rem;color:var(--muted);">
+          {% if alerts %}
+          <span class="badge bg-primary"><i class="bi bi-bell-fill me-1"></i>{{ total_alerts }} Alerts Ready</span>
+          {% else %}
+          Expiry Priority Tracker
+          {% endif %}
+        </div>
+        {% if generated_at %}
+        <div class="mt-1" style="font-size:.75rem;color:var(--muted);">Generated: {{ generated_at }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ERROR -->
+{% if error_msg %}
+<div class="alert alert-danger mb-3"><i class="bi bi-x-circle me-2"></i>{{ error_msg }}</div>
+{% endif %}
+
+<!-- SUMMARY STATS -->
+{% if alerts %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-sm-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fee2e2;"><i class="bi bi-exclamation-triangle-fill" style="color:#c0392b;"></i></div>
+      <div>
+        <div class="stat-val" style="color:#c0392b;">{{ critical_count }}</div>
+        <div class="stat-lbl">Critical (0–15 days)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fef3c7;"><i class="bi bi-clock-history" style="color:#e67e22;"></i></div>
+      <div>
+        <div class="stat-val" style="color:#e67e22;">{{ warning_count }}</div>
+        <div class="stat-lbl">Warning (16–30 days)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#dbeafe;"><i class="bi bi-calendar-check" style="color:#1565c0;"></i></div>
+      <div>
+        <div class="stat-val" style="color:#1565c0;">{{ moderate_count }}</div>
+        <div class="stat-lbl">Moderate (31–45 days)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-sm-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#dcfce7;"><i class="bi bi-shield-check" style="color:#27ae60;"></i></div>
+      <div>
+        <div class="stat-val" style="color:#27ae60;">{{ ok_count }}</div>
+        <div class="stat-lbl">Safe (46–60 days)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERT CARDS -->
+<div class="k-card mb-4">
+  <div class="k-card-header green">
+    <i class="bi bi-bell-fill"></i>
+    Stock Alerts — Sorted by Expiry Priority
+    <span class="ms-auto" style="font-size:.8rem;font-weight:500;">{{ total_alerts }} item(s)</span>
+  </div>
+  <div class="k-card-body" style="padding:.8rem;">
+    {% for a in alerts %}
+    <div class="alert-card {{ a.urgency }}">
+      <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+        <div>
+          <span class="urgency-badge {{ a.urgency }}">
+            {% if a.urgency == 'CRITICAL' %}🚨
+            {% elif a.urgency == 'WARNING' %}⚠️
+            {% elif a.urgency == 'MODERATE' %}📅
+            {% else %}✅{% endif %}
+            {{ a.suggestion }}
+          </span>
+          <span class="ms-2 fw-bold" style="font-size:1rem;">
+            {{ a.crop_name | title }}
+            {% if a.crop_mr %}<span class="marathi-text" style="font-size:.9rem;color:var(--muted);">({{ a.crop_mr }})</span>{% endif %}
+          </span>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);">Stock ID #{{ a.stock_id }}</div>
+      </div>
+
+      <div class="mt-2" style="font-size:.88rem;">{{ a.message }}</div>
+
+      <!-- Progress bar -->
+      <div class="mt-2">
+        {% set pct = [(a.remaining_days / a.max_days * 100) | int, 100] | min %}
+        <div class="d-flex justify-content-between" style="font-size:.75rem;color:var(--muted);margin-bottom:3px;">
+          <span>{{ a.days_stored }} days stored</span>
+          <span>{{ a.remaining_days }} / {{ a.max_days }} days left</span>
+        </div>
+        <div class="progress-bar-custom">
+          <div class="progress-fill {% if a.urgency == 'CRITICAL' %}fill-red{% elif a.urgency == 'WARNING' %}fill-orange{% elif a.urgency == 'MODERATE' %}fill-blue{% else %}fill-green{% endif %}"
+               style="width:{{ pct }}%;"></div>
+        </div>
+      </div>
+
+      <div class="mt-2 d-flex gap-3 flex-wrap" style="font-size:.8rem;color:var(--muted);">
+        <span><i class="bi bi-boxes me-1"></i>{{ a.quantity_kg }} kg</span>
+        <span><i class="bi bi-calendar me-1"></i>Harvested: {{ a.harvest_date }}</span>
+        <span><i class="bi bi-building me-1"></i>{{ a.storage_type | title }} Storage</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{% elif stock_exported %}
+<div class="alert alert-info"><i class="bi bi-info-circle me-2"></i>
+  Stock exported. Click <strong>Run Analysis</strong> above to generate alerts.
+</div>
+{% else %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-circle me-2"></i>
+  No alerts yet. Add stock in <a href="{{ url_for('stock') }}">Stock Manager</a>, then:
+  <strong>1)</strong> Click Export &nbsp;<strong>2)</strong> Click Run Analysis.
+</div>
+{% endif %}
+
+{% block extra_js %}
+<script>
+function handleRunDsa(btn, isExported) {
+  if (!isExported) {
+    alert('Export stock first! Click Step 1 "Export Now".');
+    return false;
+  }
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Running Analysis...';
+  btn.classList.add('disabled');
+  return true;
+}
+</script>
+{% endblock %}
+{% endblock %}
+
+

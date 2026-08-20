@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error – KrishiAdvisor AI{% endblock %}
+
+{% block content %}
+<div style="max-width:600px;margin:3rem auto;text-align:center;">
+  <div class="k-card" style="padding:2.5rem 1.5rem;">
+    <div style="font-size:5rem;line-height:1;">⚙️</div>
+    <h1 style="font-family:'Baloo 2',cursive;font-size:3.5rem;font-weight:800;color:var(--red);margin-top:1rem;">
+      500
+    </h1>
+    <h3 style="font-family:'Baloo 2',cursive;font-weight:700;margin-bottom:.5rem;" data-mr="सर्व्हर त्रुटी / Internal Server Error" data-en="Internal Server Error">
+      सर्व्हर त्रुटी / Internal Server Error
+    </h3>
+    <p style="color:var(--muted);font-size:.95rem;margin-bottom:1.8rem;" data-mr="सर्व्हरवर अनपेक्षित त्रुटी आली. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा." data-en="An unexpected server error occurred. Please try again shortly.">
+      सर्व्हरवर अनपेक्षित त्रुटी आली. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.
+    </p>
+
+    <div class="d-flex justify-content-center gap-2">
+      <a href="/" class="btn-krishi">
+        <i class="bi bi-house-fill"></i>
+        <span data-mr="मुख्यपृष्ठावर जा" data-en="Go to Home">मुख्यपृष्ठावर जा</span>
+      </a>
+      <a href="javascript:location.reload()" class="btn-krishi btn-amber">
+        <i class="bi bi-arrow-clockwise"></i>
+        <span data-mr="पुन्हा प्रयत्न करा" data-en="Reload Page">पुन्हा प्रयत्न करा</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
