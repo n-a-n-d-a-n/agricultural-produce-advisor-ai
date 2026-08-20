@@ -4,7 +4,7 @@
 [![Flask](https://img.shields.io/badge/Flask-3.1.3-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.8.0-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
-[![License](https://img.shields.io/badge/License-MIT-green.style=for-the-badge)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 **KrishiAdvisor AI** is an intelligent, bilingual (Marathi & English) decision-support platform designed for farmers in Maharashtra, India. It combines **Machine Learning price forecasting**, **priority-queue stock expiry monitoring**, **JWT REST APIs**, and a **glassmorphism UI** to help farmers decide *when to sell, store, or process* their harvested crops for maximum profit.
 
