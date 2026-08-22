@@ -1,4 +1,4 @@
-# 🌿 KrishiAdvisor AI — Smart Farmer Decision Support System
+# 🌿 KrishiAdvisor AI - Smart Farmer Decision Support System
 
 [![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Flask](https://img.shields.io/badge/Flask-3.1.3-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
