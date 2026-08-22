@@ -113,6 +113,12 @@ Open your browser and navigate to **`http://127.0.0.1:5000`**.
 
 ---
 
+## 👥 Team
+
+Built by team Harvest Helions(Dev Lohiya, Harish Panpaliya, Radhyeshyam Lahoti, Nandan Kabra) of 4 as a Hackathon prototype - Maharashtra, India · March 2026
+
+---
+
 ## 🤝 Contributing
 
 Contributions are welcome! Feel free to open an **Issue** or submit a **Pull Request**.
