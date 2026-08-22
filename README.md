@@ -113,18 +113,6 @@ Open your browser and navigate to **`http://127.0.0.1:5000`**.
 
 ---
 
-## ☁️ Cloud Deployment Guide
-
-This project is pre-configured for 1-click deployment on platforms like **Render**, **Railway**, or **Heroku**:
-
-1. Push code to your GitHub repository.
-2. Create a new **Web Service** on [Render.com](https://render.com).
-3. Select your repository — Render automatically detects `requirements.txt` and `Procfile`.
-4. Set **Start Command**: `gunicorn app:app`.
-5. Click **Deploy**.
-
----
-
 ## 🤝 Contributing
 
 Contributions are welcome! Feel free to open an **Issue** or submit a **Pull Request**.
