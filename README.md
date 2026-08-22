@@ -13,7 +13,7 @@
 ## 🌟 Key Features
 
 ### 🤖 1. AI Crop Price Forecasting
-- Trained ML regression models (RandomForest / Gradient Boosting) covering **30+ essential agricultural crops** (Onion, Soybean, Tomato, Wheat, Mango, Grapes, Pomegranate, etc.).
+- Trained ML regression models (RandomForest/Gradient Boosting) covering **30+ essential agricultural crops** (Onion, Soybean, Tomato, Wheat, Mango, Grapes, Pomegranate, etc.).
 - Provides **4-month ahead monthly mandi price predictions** with confidence ranges and expected profit margins.
 - Recommends tailored strategies (e.g. *Sell Immediately*, *Store in Cold Storage*, or *Process into Value-Added Products*).
 
