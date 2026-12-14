@@ -6,6 +6,8 @@
 [![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
+This repository includes [JWT helpers](jwt_helper.py) and [stock management algorithms](dsa/). For the version with inventory transaction tests and a reproducible crop comparison, see [KrishiAdvisor AI](https://github.com/n-a-n-d-a-n/krishi-advisor-ai). Keep each checkout's SQLite database separate.
+
 **KrishiAdvisor AI** is an intelligent, bilingual (Marathi & English) decision-support platform designed for farmers in Maharashtra, India. It combines **Machine Learning price forecasting**, **priority-queue stock expiry monitoring**, **JWT REST APIs**, and a **glassmorphism UI** to help farmers decide *when to sell, store, or process* their harvested crops for maximum profit.
 
 ---
@@ -127,4 +129,4 @@ Contributions are welcome! Feel free to open an **Issue** or submit a **Pull Req
 
 ## 📜 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License.
