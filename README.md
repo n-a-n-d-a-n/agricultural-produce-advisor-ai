@@ -1,10 +1,10 @@
 # 🌿 KrishiAdvisor AI - Smart Farmer Decision Support System
 
-[![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Flask](https://img.shields.io/badge/Flask-3.1.3-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.8.0-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)](https://scikit-learn.org)
 [![Bootstrap 5](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
-[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
 
 This repository includes [JWT helpers](jwt_helper.py) and [stock management algorithms](dsa/). For the version with inventory transaction tests and a reproducible crop comparison, see [KrishiAdvisor AI](https://github.com/n-a-n-d-a-n/krishi-advisor-ai). Keep each checkout's SQLite database separate.
 
@@ -45,7 +45,7 @@ This repository includes [JWT helpers](jwt_helper.py) and [stock management algo
 
 ## 🏗️ Project Architecture & Tech Stack
 
-- **Backend**: Python 3.9+, Flask 3.1.3, SQLite3, PyJWT 2.10
+- **Backend**: Python 3.12, Flask 3.1.3, SQLite3, PyJWT 2.10
 - **Machine Learning**: Scikit-Learn 1.8.0, Pandas 3.0, NumPy 2.4
 - **Frontend**: Vanilla CSS (Custom Tokens & Glassmorphism), JavaScript (ES6+), Bootstrap 5.3, Chart.js 4.4
 - **Production Server**: Gunicorn WSGI
@@ -89,17 +89,24 @@ source venv/bin/activate
 
 ### 3. Install Dependencies
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 4. Initialize Database & Run Server
+### 4. Start the local server
+
+Use Python 3.12 for the pinned packages. Set `SECRET_KEY` to a random local value before starting Flask. The app initializes SQLite and seeds price history when imported. Use a fresh checkout with sample data.
+
 ```bash
-python app.py
+python -m flask --app app run --host 127.0.0.1
 ```
 
 Open your browser and navigate to **`http://127.0.0.1:5000`**.
 
 ---
+
+### Verify the Java stock monitor
+
+With JDK 21 on your PATH, run `python test_stock_monitor.py`. The test compiles both [Java sources](dsa/) from scratch in a temporary directory. It checks that an old batch generates an alert and that clearing inventory removes stale alerts. It leaves your local inventory untouched.
 
 ## 📡 REST API Reference
 
